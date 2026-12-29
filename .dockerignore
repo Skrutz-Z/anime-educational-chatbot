@@ -1,0 +1,4 @@
+.env
+Keys/
+flask_session/
+.git

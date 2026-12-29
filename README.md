@@ -58,7 +58,8 @@ An AI-powered educational chatbot designed to make learning more engaging by uti
     -   You might need to run `init_db.py` or similar scripts to initialize the database.
 
 6.  **API Keys:**
-    -   Obtain necessary API keys (e.g., for Cohere, Google Cloud services). Store them securely, preferably using environment variables.
+    -   Copy `.env.example` to `.env` and fill in the values. `.env` is ignored by git; never commit it.
+    -   On Fly.io, set the same values with `fly secrets set NAME=value`.
 
 7.  **Run the application:**
 

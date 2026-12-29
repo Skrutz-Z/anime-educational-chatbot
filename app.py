@@ -7,6 +7,7 @@ import pytesseract
 from pdf2image import convert_from_path
 from google.cloud import texttospeech
 import cohere
+from dotenv import load_dotenv
 from transformers import pipeline
 from email.mime.text import MIMEText
 import smtplib
@@ -87,8 +88,19 @@ logging.basicConfig(
     ]
 )
 
+# Secrets come from the environment, or from a local .env file that is never committed
+load_dotenv()
+
+
+def require_env(name):
+    value = os.environ.get(name)
+    if not value:
+        raise RuntimeError(f"{name} is not set. Copy .env.example to .env and fill it in.")
+    return value
+
+
 app = Flask(__name__, static_folder='static')
-app.config['SECRET_KEY'] = 'your_secret_key_here'
+app.config['SECRET_KEY'] = require_env('SECRET_KEY')
 app.config['SESSION_TYPE'] = 'filesystem'
 app.logger.setLevel(logging.INFO)
 
@@ -274,10 +286,10 @@ with app.app_context():
             print("Could not create default avatar. Please ensure a default profile image exists.")
 
 # google Cloud credentials explicitly
-os.environ['GOOGLE_APPLICATION_CREDENTIALS'] = r'C:\\Users\\shubh\\Downloads\\anime_educational_chatbot 9th edition\\anime_educational_chatbot 2nd edition\\anime_educational_chatbot\\Keys\\anime-chatbot-auth-47825f559ba6.json'
+os.environ.setdefault('GOOGLE_APPLICATION_CREDENTIALS', r'C:\\Users\\shubh\\Downloads\\anime_educational_chatbot 9th edition\\anime_educational_chatbot 2nd edition\\anime_educational_chatbot\\Keys\\anime-chatbot-auth-47825f559ba6.json')
 
 # Cohere client API
-cohere_client = cohere.Client("REMOVED_COHERE_API_KEY")
+cohere_client = cohere.Client(require_env('COHERE_API_KEY'))
 
 # TTS client
 tts_client = texttospeech.TextToSpeechClient()
@@ -1296,7 +1308,7 @@ def get_response(user_message, chat_history):
     
 # Fetch images & links from Google API
 def fetch_google_results(query, search_type="web"):
-    search_url = f"https://www.googleapis.com/customsearch/v1?q={query}&key=REMOVED_GOOGLE_API_KEY&cx=d4d9482d288924e1a"
+    search_url = f"https://www.googleapis.com/customsearch/v1?q={query}&key={os.environ.get('GOOGLE_API_KEY', '')}&cx=d4d9482d288924e1a"
     if search_type == "image":
         search_url += "&searchType=image"
 
@@ -2545,7 +2557,7 @@ def create_admin():
             name="Administrator",
             is_admin=True
         )
-        admin.set_password("REMOVED_PASSWORD")
+        admin.set_password(require_env('ADMIN_PASSWORD'))
         db.session.add(admin)
         db.session.commit()
         print("Created admin user.")

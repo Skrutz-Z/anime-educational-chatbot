@@ -1,4 +1,4 @@
-from app import app, db, User
+from app import app, db, User, require_env
 from werkzeug.security import generate_password_hash
 
 def create_admin_user():
@@ -13,7 +13,7 @@ def create_admin_user():
                     name="Administrator",
                     is_admin=True
                 )
-                admin.set_password("REMOVED_PASSWORD")
+                admin.set_password(require_env('ADMIN_PASSWORD'))
                 db.session.add(admin)
                 db.session.commit()
                 print("Admin user created successfully")

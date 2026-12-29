@@ -53,3 +53,8 @@ uploads/*
 # Keys
 Keys/*
 !Keys/.gitkeep 
+
+# Secrets and user sessions
+.env
+Keys/
+flask_session/
